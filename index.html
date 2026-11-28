@@ -84,7 +84,6 @@ body.dark .dashBox div{background:#333}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, updateDoc, deleteDoc, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig = { apiKey: "WEKA_APIKEY_YAKO_HAPA", authDomain: "tzjamii.firebaseapp.com", projectId: "tzjamii", storageBucket: "tzjamii.firebasestorage.app", messagingSenderId: "210377984835", appId: "WEKA_APPID_YAKO_HAPA" };
 const app = initializeApp(firebaseConfig);const auth = getAuth(app);const db = getFirestore(app);
 const ADMIN_PHONE="0628285096";const ADMIN_PIN="2026";let adminUnlocked=false;
 const BANNED_WORDS=["malaya","msenge","kuma","mboo","mkundu","kinyago","mbwa","fuck","shit","bitch","tomba","nyoko"];
