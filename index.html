@@ -268,40 +268,23 @@ window.renderProfile = ()=>{
   document.getElementById('myAvatar').src = currentUserData.avatar||'https
     </script>
   <script>
+window.closeModal = function(id){
+  var m = document.getElementById(id);
+  if(m){ m.classList.add('hidden'); m.style.display = 'none'; }
+};
+window.openModal = function(id){
+  var m = document.getElementById(id);
+  if(m){ m.classList.remove('hidden'); m.style.display = 'flex'; }
+};
+// Kama button ya juu inaitwa Sera na Sheria, ifungue policyModal
 document.addEventListener('click', function(e){
-  var btn = e.target;
-  var txt = btn.textContent ? btn.textContent.trim() : '';
-
-  // 1. KUFUNGUA - ukibonyeza Sera na Sheria
-  if(txt === 'Sera na Sheria'){
-    var all = document.querySelectorAll('div');
-    for(var i=0;i<all.length;i++){
-      if(all[i].textContent.indexOf('Nimeelewa') !== -1 && all[i].style.display === 'none'){
-        all[i].style.display = 'block';
-      }
-      // Tafuta modal iliyofichwa
-      if(all[i].textContent.indexOf('Sera na Sheria') !== -1 && all[i].textContent.indexOf('Nimeelewa') !== -1){
-        all[i].style.display = 'block';
-        all[i].style.visibility = 'visible';
-      }
-    }
-    return;
-  }
-
-  // 2. KUFUNGA - ukibonyeza Nimeelewa
-  if(txt === 'Nimeelewa'){
-    var p = btn;
-    while(p && p !== document.body){
-      if(window.getComputedStyle(p).position === 'fixed'){
-        p.style.display = 'none';
-        return;
-      }
-      p = p.parentElement;
-    }
-    var d = btn.closest('div');
-    if(d) d.style.display = 'none';
+  var t = e.target;
+  if(t && t.textContent && t.textContent.trim() === 'Sera na Sheria'){
+    var m = document.getElementById('policyModal');
+    if(m){ m.classList.remove('hidden'); m.style.display = 'flex'; }
   }
 });
+</script>
 </script>
 </body>
 </html>
