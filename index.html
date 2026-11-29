@@ -267,5 +267,23 @@ window.renderProfile = ()=>{
   document.getElementById('myTeam').innerText = currentUserData.team;
   document.getElementById('myAvatar').src = currentUserData.avatar||'https
     </script>
+  <script>
+document.addEventListener('click', function(e){
+  var btn = e.target;
+  if(btn && btn.textContent && btn.textContent.trim() === 'Nimeelewa'){
+    var p = btn;
+    while(p && p !== document.body){
+      if(window.getComputedStyle(p).position === 'fixed'){
+        p.style.display = 'none';
+        return;
+      }
+      p = p.parentElement;
+    }
+    // Kama haina fixed, ficha div ya karibu tu
+    var d = btn.closest('div');
+    if(d) d.style.display = 'none';
+  }
+});
+</script>
 </body>
 </html>
