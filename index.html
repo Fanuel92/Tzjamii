@@ -197,3 +197,72 @@ function loadPosts(){
     renderFeed();
   });
 }
+window.renderFeed = ()=>{
+  var feed = document.getElementById('feed');
+  var html = "";
+  for(var i=0;i<allPosts.length;i++){
+    var p = allPosts[i];
+    var mediaHtml = "";
+    if(p.media){
+      if(p.mediaType && p.mediaType.indexOf('video')===0){
+        mediaHtml = '<video controls src="'+p.media+'"></video>';
+      } else {
+        mediaHtml = '<img src="'+p.media+'">';
+      }
+    }
+    var btn = "";
+    if(currentUserData && currentUserData.isAdmin){
+      btn = '<button class="btn-red" onclick="deletePost(\''+p.id+'\')">Futa</button>';
+    }
+    html += '<div class="card"><div class="pad"><b>'+p.user+'</b> - '+p.team+'</div>'+mediaHtml+'<div class="pad"><p>'+(p.text||'')+'</p><div class="row"><button class="btn-gray" onclick="likePost(\''+p.id+'\','+(p.likes||0)+')">Like ('+(p.likes||0)+')</button><button class="btn-gray" onclick="commentPost(\''+p.id+'\')">Comment</button><button class="btn-gold" onclick="sharePost(\''+p.id+'\')">Share</button>'+btn+'</div></div></div>';
+  }
+  if(html===""){
+    html = '<p class="pad">Hakuna post bado. Kuwa wa kwanza!</p>';
+  }
+  feed.innerHTML = html;
+};
+
+window.likePost = async (id,likes)=>{
+  await updateDoc(doc(db,"posts",id),{likes:likes+1});
+};
+
+window.commentPost = async (id)=>{
+  var c = prompt('Andika comment:');
+  if(!c) return;
+  var p = null;
+  for(var i=0;i<allPosts.length;i++){
+    if(allPosts[i].id===id){ p=allPosts[i]; }
+  }
+  var arr = p.comments||[];
+  arr.push(currentUserData.name+': '+c);
+  await updateDoc(doc(db,"posts",id),{comments:arr});
+};
+
+window.sharePost = async (id)=>{
+  var p = null;
+  for(var i=0;i<allPosts.length;i++){
+    if(allPosts[i].id===id){ p=allPosts[i]; }
+  }
+  if(navigator.share){
+    navigator.share({title:'TZ SPORTS',text:p.text});
+  } else {
+    navigator.clipboard.writeText(p.text);
+    alert('Imekopiwa!');
+  }
+};
+
+window.deletePost = async (id)=>{
+  if(!currentUserData.isAdmin){
+    alert('Wewe sio Admin');
+    return;
+  }
+  if(confirm('Futa post hii kweli?')){
+    await deleteDoc(doc(db,"posts",id));
+  }
+};
+
+window.renderProfile = ()=>{
+  if(!currentUserData) return;
+  document.getElementById('myName').innerText = currentUserData.name;
+  document.getElementById('myTeam').innerText = currentUserData.team;
+  document.getElementById('myAvatar').src = currentUserData.avatar||'https
