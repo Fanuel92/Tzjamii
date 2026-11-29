@@ -122,4 +122,17 @@ window.doSignup = async ()=>{
 };
 window.doLogin = async ()=>{
   const email=document.getElementById('authEmail').value, pass=document.getElementById('authPass').value;
-  try{ await signInWithEmailAndPassword(auth,email,pass); }catch(e){ alert("KOSA
+  window.doLogin = async ()=>{
+  var email = document.getElementById('authEmail').value;
+  var pass = document.getElementById('authPass').value;
+  try{
+    await signInWithEmailAndPassword(auth,email,pass);
+  }catch(e){
+    alert("KOSA: "+e.message);
+  }
+};
+
+window.logout = async ()=>{
+  await signOut(auth);
+  location.reload();
+};
