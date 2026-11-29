@@ -270,7 +270,26 @@ window.renderProfile = ()=>{
   <script>
 document.addEventListener('click', function(e){
   var btn = e.target;
-  if(btn && btn.textContent && btn.textContent.trim() === 'Nimeelewa'){
+  var txt = btn.textContent ? btn.textContent.trim() : '';
+
+  // 1. KUFUNGUA - ukibonyeza Sera na Sheria
+  if(txt === 'Sera na Sheria'){
+    var all = document.querySelectorAll('div');
+    for(var i=0;i<all.length;i++){
+      if(all[i].textContent.indexOf('Nimeelewa') !== -1 && all[i].style.display === 'none'){
+        all[i].style.display = 'block';
+      }
+      // Tafuta modal iliyofichwa
+      if(all[i].textContent.indexOf('Sera na Sheria') !== -1 && all[i].textContent.indexOf('Nimeelewa') !== -1){
+        all[i].style.display = 'block';
+        all[i].style.visibility = 'visible';
+      }
+    }
+    return;
+  }
+
+  // 2. KUFUNGA - ukibonyeza Nimeelewa
+  if(txt === 'Nimeelewa'){
     var p = btn;
     while(p && p !== document.body){
       if(window.getComputedStyle(p).position === 'fixed'){
@@ -279,7 +298,6 @@ document.addEventListener('click', function(e){
       }
       p = p.parentElement;
     }
-    // Kama haina fixed, ficha div ya karibu tu
     var d = btn.closest('div');
     if(d) d.style.display = 'none';
   }
