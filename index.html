@@ -136,3 +136,64 @@ window.logout = async ()=>{
   await signOut(auth);
   location.reload();
 };
+onAuthStateChanged(auth, async (user)=>{
+  if(user){
+    var snap = await getDoc(doc(db,"users",user.uid));
+    var d = snap.data();
+    currentUserData = {};
+    currentUserData.uid = user.uid;
+    currentUserData.name = d.name;
+    currentUserData.team = d.team;
+    currentUserData.avatar = d.avatar;
+    currentUserData.isAdmin = d.isAdmin;
+    document.getElementById('authPage').classList.add('hidden');
+    showPage('homePage');
+    loadPosts();
+    renderProfile();
+  } else {
+    document.getElementById('authPage').classList.remove('hidden');
+  }
+});
+
+window.createPost = async ()=>{
+  var text = document.getElementById('postText').value;
+  var file = document.getElementById('postFile').files[0];
+  var mediaUrl = "";
+  var mediaType = "";
+  if(file){
+    var r = ref(storage,"posts/"+Date.now()+"_"+file.name);
+    await uploadBytes(r,file);
+    mediaUrl = await getDownloadURL(r);
+    mediaType = file.type;
+  }
+  if(!text && !mediaUrl){
+    alert('Andika au weka picha');
+    return;
+  }
+  await addDoc(collection(db,"posts"),{
+    user:currentUserData.name,
+    team:currentUserData.team,
+    text:text,
+    media:mediaUrl,
+    mediaType:mediaType,
+    cat:document.getElementById('postCat').value,
+    likes:0,
+    comments:[],
+    createdAt:new Date()
+  });
+  document.getElementById('postText').value='';
+  showPage('homePage');
+};
+
+function loadPosts(){
+  var q = query(collection(db,"posts"),orderBy("createdAt","desc"));
+  onSnapshot(q,(snap)=>{
+    allPosts = [];
+    snap.forEach(function(d){
+      var p = d.data();
+      p.id = d.id;
+      allPosts.push(p);
+    });
+    renderFeed();
+  });
+}
