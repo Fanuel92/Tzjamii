@@ -148,7 +148,9 @@ window.showPage = function(id){
   db.collection("posts").add({
     text: text,
     cat: cat ? cat.value : "",
-    user: auth.currentUser ? auth.currentUser.email : "guest",
+    name: auth.currentUser && auth.currentUser.displayName ? auth.currentUser.displayName : "Mgeni",
+photo: auth.currentUser ? auth.currentUser.photoURL || "" : "",
+user: auth.currentUser ? auth.currentUser.email : "guest",
     createdAt: new Date()
   }).then(function(){
     alert("Post Sasa imefanikiwa!");
