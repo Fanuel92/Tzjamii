@@ -125,6 +125,20 @@ const firebaseConfig = {
     var el = document.getElementById(id);
     if(el) el.style.display='block';
   };
+// FIX - Ficha pages zote, onyesha moja tu
+window.showPage = function(id){
+  var pages = ["authPage","homePage","postPage","livePage","profilePage","adminPage","termsPage"];
+  for(var i=0; i<pages.length; i++){
+    var el = document.getElementById(pages[i]);
+    if(el) el.style.display = "none";
+  }
+  var show = document.getElementById(id);
+  if(show){
+    show.style.display = "block";
+    show.classList.remove("hidden");
+  }
+  window.scrollTo(0,0);
+}
 </script>
 
 </body>
