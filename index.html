@@ -111,7 +111,12 @@ const firebaseConfig = {
     var email = document.getElementById("authEmail").value;
     var pass = document.getElementById("authPass").value;
     auth.signInWithEmailAndPassword(email, pass)
-      .then(function(){ alert("Karibu! Umeingia"); })
+      .then(function(){ 
+  alert("Karibu! Umeingia"); 
+  document.getElementById("authPage").style.display = "none";
+  document.getElementById("homePage").classList.remove("hidden");
+  document.getElementById("homePage").style.display = "block";
+})
       .catch(function(e){ alert("KOSA: " + e.message); });
   };
 
