@@ -23,10 +23,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-
 </head>
 <body>
 <header><b>TZ <span style="color:#FFD700">SPORTS</span></b><div class="row"><button class="btn-gray" onclick="openModal('policyModal')">Sera & Sheria</button><button class="btn-gold" onclick="showPage('profilePage')">Profile</button></div></header>
-
 <!-- ADS 1 - WEKA CODE YAKO YA ADSENSE HAPA -->
 <div class="ad-box">📢 NAFASI YA TANGAZO 1 <!-- WEKA CODE YA ADSENSE HAPA --><div id="adsense-top"></div></div>
-
 <div id="authPage" class="pad">
 <h2>Karibu TZ SPORTS</h2><p class="small">Michezo tu.</p>
 <input id="authName" placeholder="Jina lako">
@@ -37,13 +35,11 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-
 <button class="btn-gold" onclick="doLogin()">Ingia</button>
 <p class="small">Admin: admin@tzsports.co.tz / TZSports2026!</p>
 </div>
-
 <div id="homePage" class="hidden">
 <div class="pad row"><button class="btn-green" onclick="showPage('createPage')">+ Post Mpya</button><button class="btn-gold" onclick="showPage('livePage')">🔴 LIVE</button><button class="btn-gray" onclick="showPage('adminPage')">Admin</button></div>
 <div id="feed"><p class="pad">Inapakia kutoka Firebase...</p></div>
 <div class="ad-box">📢 NAFASI YA TANGAZO 2 <!-- WEKA CODE YA ADSENSE HAPA --></div>
 </div>
-
 <div id="createPage" class="hidden pad">
 <h3>Post Mpya</h3><textarea id="postText" placeholder="Andika kuhusu mchezo..."></textarea>
 <label>Picha / Video kutoka Simu (sio link):</label>
@@ -52,7 +48,6 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-
 <button class="btn-green" onclick="createPost()">Post Sasa</button>
 <button class="btn-gray" onclick="showPage('homePage')">Rudi</button>
 </div>
-
 <div id="profilePage" class="hidden pad">
 <h3>Profile Yangu</h3><img id="myAvatar" class="avatar" style="width:90px;height:90px">
 <p><b id="myName"></b> • <span id="myTeam"></span></p>
@@ -63,18 +58,14 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-
 <button class="btn-red" onclick="logout()">Toka</button>
 <button class="btn-gray" onclick="showPage('homePage')">Rudi Home</button>
 </div>
-
 <div id="livePage" class="hidden pad">
 <h3>🔴 LIVE</h3><div class="card pad"><b>Simba SC 2 - 1 Yanga SC</b><p class="small">Dakika 78'</p><button class="btn-green" onclick="alert('Umeingia Live Chat')">Ingia Live Chat</button></div>
 <button class="btn-gray" onclick="showPage('homePage')">Rudi</button></div>
-
 <div id="adminPage" class="hidden pad">
 <h3>🛡️ Admin Panel</h3><div>Watuniaji: <b id="adminUserCount"></b> | Post: <b id="adminPostCount"></b></div><div id="adminList"></div>
 <button class="btn-gray" onclick="showPage('homePage')">Rudi</button></div>
-
 <div class="ad-box">📢 NAFASI YA TANGAZO 3 <!-- WEKA CODE YA ADSENSE HAPA --></div>
 <nav><button onclick="showPage('homePage')">🏠 Home</button><button onclick="showPage('createPage')">➕ Post</button><button onclick="showPage('livePage')">🔴 Live</button><button onclick="showPage('profilePage')">👤 Profile</button></nav>
-
 <div id="policyModal" class="modal hidden"><div>
 <h2>Sera na Sheria za TZ SPORTS</h2>
 <h4>Privacy Policy</h4><p class="small">Tunatunza taarifa zako kwa usalama. Hatutoi kwa wengine bila ridhaa. Unaweza kufuta account wakati wowote.</p>
@@ -82,15 +73,12 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-
 <h4>Community Guidelines</h4><p class="small">Heshimu timu nyingine. Usipost habari za uongo. Kila post inakaguliwa na Admin.</p>
 <button class="btn-green" onclick="closeModal('policyModal')">Nimeelewa</button>
 </div></div>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-
 window.onerror = (m)=>{ alert("KOSA: "+m); };
-
 // ===== WEKA APIKEY ZAKO ZILE ZILE HAPA - USIBADILISHE KITU KINGINE =====
 const firebaseConfig = {
   apiKey: "AIzaSyC_bMAM3_DGUi6EBOBsrPzPSUroY4jUubo",
@@ -102,14 +90,12 @@ const firebaseConfig = {
   measurementId: "G-KZ5M48VLDJ"
 };
 // ================================================================
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const storage = getStorage(app);
 let currentUserData = null;
 let allPosts = [];
-
 // AUTH - KWELI
 window.doSignup = async () => {
   alert("BUTTON IMEBONYEZWA");
@@ -130,7 +116,6 @@ window.doLogin = async () => {
     alert("KOSA: " + e.message);
   }
 };
-
 window.logout = async ()=>{
   await signOut(auth);
   location.reload();
@@ -153,7 +138,6 @@ onAuthStateChanged(auth, async (user)=>{
     document.getElementById('authPage').classList.remove('hidden');
   }
 });
-
 window.createPost = async ()=>{
   var text = document.getElementById('postText').value;
   var file = document.getElementById('postFile').files[0];
@@ -183,7 +167,6 @@ window.createPost = async ()=>{
   document.getElementById('postText').value='';
   showPage('homePage');
 };
-
 function loadPosts(){
   var q = query(collection(db,"posts"),orderBy("createdAt","desc"));
   onSnapshot(q,(snap)=>{
@@ -220,11 +203,9 @@ window.renderFeed = ()=>{
   }
   feed.innerHTML = html;
 };
-
 window.likePost = async (id,likes)=>{
   await updateDoc(doc(db,"posts",id),{likes:likes+1});
 };
-
 window.commentPost = async (id)=>{
   var c = prompt('Andika comment:');
   if(!c) return;
@@ -236,7 +217,6 @@ window.commentPost = async (id)=>{
   arr.push(currentUserData.name+': '+c);
   await updateDoc(doc(db,"posts",id),{comments:arr});
 };
-
 window.sharePost = async (id)=>{
   var p = null;
   for(var i=0;i<allPosts.length;i++){
@@ -249,7 +229,6 @@ window.sharePost = async (id)=>{
     alert('Imekopiwa!');
   }
 };
-
 window.deletePost = async (id)=>{
   if(!currentUserData.isAdmin){
     alert('Wewe sio Admin');
@@ -259,30 +238,11 @@ window.deletePost = async (id)=>{
     await deleteDoc(doc(db,"posts",id));
   }
 };
-
 window.renderProfile = ()=>{
   if(!currentUserData) return;
   document.getElementById('myName').innerText = currentUserData.name;
   document.getElementById('myTeam').innerText = currentUserData.team;
   document.getElementById('myAvatar').src = currentUserData.avatar||'https
     </script>
-  <script>
-window.closeModal = function(id){
-  var m = document.getElementById(id);
-  if(m){ m.classList.add('hidden'); m.style.display = 'none'; }
-};
-window.openModal = function(id){
-  var m = document.getElementById(id);
-  if(m){ m.classList.remove('hidden'); m.style.display = 'flex'; }
-};
-// Kama button ya juu inaitwa Sera na Sheria, ifungue policyModal
-document.addEventListener('click', function(e){
-  var t = e.target;
-  if(t && t.textContent && t.textContent.trim() === 'Sera na Sheria'){
-    var m = document.getElementById('policyModal');
-    if(m){ m.classList.remove('hidden'); m.style.display = 'flex'; }
-  }
-});
-</script>
 </body>
 </html>
