@@ -198,7 +198,8 @@ function loadPosts(){
       var p = doc.data();
       var div = document.createElement("div");
       div.className = "card pad";
-      div.innerHTML = "<b>" + (p.user || "Mgeni") + "</b><br>" +
+      var avatar = p.photo ? '<img src="' + p.photo + '" style="width:35px;height:35px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;">' : '<span style="font-size:25px;margin-right:8px;">👤</span>';
+div.innerHTML = avatar + "<b>" + (p.name || p.user || "Mgeni") + "</b><br>" +
                       "<small>" + (p.cat || "") + "</small><p>" + (p.text || "") + "</p>";
       feed.appendChild(div);
     });
