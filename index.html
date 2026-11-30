@@ -182,6 +182,29 @@ window.showPage = function(id){
   if(show){ show.style.display = "block"; show.classList.remove("hidden"); }
   window.scrollTo(0,0);
 } 
+// Soma posts kutoka Firebase na zionyeshe kwenye Home
+function loadPosts(){
+  var feed = document.getElementById("feed");
+  if(!feed) return;
+  db.collection("posts").orderBy("createdAt","desc").onSnapshot(function(snapshot){
+    feed.innerHTML = "";
+    if(snapshot.empty){
+      feed.innerHTML = "<p>Hakuna post bado. Kuwa wa kwanza ku-post!</p>";
+      return;
+    }
+    snapshot.forEach(function(doc){
+      var p = doc.data();
+      var div = document.createElement("div");
+      div.className = "card pad";
+      div.innerHTML = "<b>" + (p.user || "Mgeni") + "</b><br>" +
+                      "<small>" + (p.cat || "") + "</small><p>" + (p.text || "") + "</p>";
+      feed.appendChild(div);
+    });
+  });
+}
+
+// Anza kuisoma mara tu ukifungua site
+loadPosts();
 </script>
 
 </body>
