@@ -97,7 +97,12 @@ const firebaseConfig = {
     var pass = document.getElementById("authPass").value;
     if(!email || !pass){ alert("Jaza email na password"); return; }
     auth.createUserWithEmailAndPassword(email, pass)
-      .then(function(){ alert("Umefanikiwa kujisajili!"); })
+      .then(function(){ 
+  alert("Umefanikiwa kujisajili!"); 
+  document.getElementById("authPage").style.display = "none";
+  document.getElementById("homePage").classList.remove("hidden");
+  document.getElementById("homePage").style.display = "block";
+})
       .catch(function(e){ alert("KOSA: " + e.message); });
   };
 
