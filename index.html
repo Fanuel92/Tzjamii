@@ -139,6 +139,49 @@ window.showPage = function(id){
   }
   window.scrollTo(0,0);
 }
+ window.createPost = function(){
+  var txt = document.getElementById("postText");
+  var cat = document.getElementById("postCat");
+  var text = txt ? txt.value.trim() : "";
+  if(!text){ alert("Andika kitu kwanza!"); return; }
+  alert("Nimeipokea post yako: " + text);
+  db.collection("posts").add({
+    text: text,
+    cat: cat ? cat.value : "",
+    user: auth.currentUser ? auth.currentUser.email : "guest",
+    createdAt: new Date()
+  }).then(function(){
+    alert("Post Sasa imefanikiwa!");
+    txt.value = "";
+    showPage('homePage');
+  }).catch(function(e){ alert(e.message); });
+}
+
+window.saveProfile = function(){
+  var n = document.getElementById("editName");
+  var name = n ? n.value.trim() : "";
+  if(!name){ alert("Andika jina jipya!"); return; }
+  if(auth.currentUser){
+    auth.currentUser.updateProfile({displayName: name}).then(function(){
+      alert("Profile imehifadhiwa! Jina jipya: " + name);
+      var el = document.getElementById("myTeam");
+      if(el) el.textContent = name;
+    }).catch(function(e){ alert(e.message); });
+  } else {
+    alert("Profile imehifadhiwa! Jina: " + name);
+  }
+}
+
+window.showPage = function(id){
+  var pages = ["authPage","homePage","createPage","profilePage","livePage","adminPage","termsPage"];
+  for(var i=0; i<pages.length; i++){
+    var el = document.getElementById(pages[i]);
+    if(el){ el.style.display = "none"; el.classList.add("hidden"); }
+  }
+  var show = document.getElementById(id);
+  if(show){ show.style.display = "block"; show.classList.remove("hidden"); }
+  window.scrollTo(0,0);
+} 
 </script>
 
 </body>
