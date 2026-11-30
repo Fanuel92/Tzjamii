@@ -251,6 +251,10 @@ document.addEventListener('click', function(e){
     e.target.style.display='none';
   }
 });
+  // Njia ya siri ya Admin - andika ?admin mwishoni mwa link
+if(window.location.search.includes('admin')){
+  document.getElementById('adminPage').style.display = 'block';
+}
   </script>
 </body>
 </html>
