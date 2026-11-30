@@ -235,7 +235,18 @@ window.saveProfile = function(){
     saveReal("");
   }
 }
-
+window.loadMyProfile = function(){
+  if(!auth.currentUser) return;
+  db.collection("users").doc(auth.currentUser.uid).get().then(function(doc){
+    if(doc.exists){
+      var d = doc.data();
+      var av = document.getElementById("myAvatar");
+      if(av && d.photo) av.src = d.photo;
+      var nm = document.getElementById("editName");
+      if(nm && d.name) nm.value = d.name;
+    }
+  });
+};
 
 window.showPage = function(id){
   var pages = ["authPage","homePage","createPage","profilePage","livePage","adminPage","termsPage"];
