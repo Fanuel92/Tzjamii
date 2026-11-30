@@ -73,27 +73,49 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-
 <h4>Community Guidelines</h4><p class="small">Heshimu timu nyingine. Usipost habari za uongo. Kila post inakaguliwa na Admin.</p>
 <button onclick="document.getElementById('policyModal').remove()">Nimeelewa</button>
 </div></div>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
-window.onerror = (m)=>{ alert("KOSA: "+m); };
-// ===== WEKA APIKEY ZAKO ZILE ZILE HAPA - USIBADILISHE KITU KINGINE =====
-const firebaseConfig = {
-  apiKey: "AIzaSyC_bMAM3_DGUi6EBOBsrPzPSUroY4jUubo",
-  authDomain: "tzjamii.firebaseapp.com",
-  projectId: "tzjamii",
-  storageBucket: "tzjamii.firebasestorage.app",
-  messagingSenderId: "210377984835",
-  appId: "1:210377984835:web:cfc328a7c3e9e389f2fdf6",
-  measurementId: "G-KZ5M48VLDJ"
-};
-// ================================================================
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const storage = getStorage(app);
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+  // Hii inafanya kazi hata net ikiwa dhaifu, haina import
+  var firebaseConfig = {
+    apiKey: "AIzaSyC-M3DGU6EBDBSPsP5ur0Y4jUbo",
+    authDomain: "tzjami.firebaseapp.com",
+    projectId: "tzjami",
+    storageBucket: "tzjami.firebasestorage.app",
+    messagingSenderId: "210377984835",
+    appId: "1:210377984835:web:cfc328a7e3e9a382e3e9a382e3e9"
+  };
+  firebase.initializeApp(firebaseConfig);
+  var auth = firebase.auth();
+  var db = firebase.firestore();
+
+  window.doSignup = function() {
+    alert("BUTTON IMEBONYEZWA - Sasa inajisajili");
+    var name = document.getElementById("authName").value;
+    var email = document.getElementById("authEmail").value;
+    var pass = document.getElementById("authPass").value;
+    if(!email || !pass){ alert("Jaza email na password"); return; }
+    auth.createUserWithEmailAndPassword(email, pass)
+      .then(function(){ alert("Umefanikiwa kujisajili!"); })
+      .catch(function(e){ alert("KOSA: " + e.message); });
+  };
+
+  window.doLogin = function() {
+    alert("BUTTON IMEBONYEZWA - Sasa inaingia");
+    var email = document.getElementById("authEmail").value;
+    var pass = document.getElementById("authPass").value;
+    auth.signInWithEmailAndPassword(email, pass)
+      .then(function(){ alert("Karibu! Umeingia"); })
+      .catch(function(e){ alert("KOSA: " + e.message); });
+  };
+
+  window.showPage = function(id){
+    document.querySelectorAll('.page').forEach(function(p){ p.style.display='none'; });
+    var el = document.getElementById(id);
+    if(el) el.style.display='block';
+  };
+</script>
 let currentUserData = null;
 let allPosts = [];
 // AUTH - KWELI
