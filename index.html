@@ -158,7 +158,6 @@ user: auth.currentUser ? auth.currentUser.email : "guest",
     showPage('homePage');
   }).catch(function(e){ alert(e.message); });
 }
-
 window.saveProfile = function(){
   var n = document.getElementById("editName");
   var name = n ? n.value.trim() : "";
@@ -166,23 +165,22 @@ window.saveProfile = function(){
   var file = fileInput && fileInput.files ? fileInput.files[0] : null;
   if(!auth.currentUser){ alert("Ingia kwanza!"); return; }
   if(!name && !file){ alert("Chagua picha au andika jina!"); return; }
-  alert("Inahifadhi... subiri");
 
   function saveReal(photoData){
-    var updates = {};
-    if(name) updates.displayName = name;
-    if(photoData) updates.photoURL = photoData;
-    auth.currentUser.updateProfile(updates).then(function(){
+    // 1. Hifadhi jina kwenye Auth tu, sio picha
+    var p = auth.currentUser.updateProfile({displayName: name || auth.currentUser.displayName});
+    p.then(function(){
+      // 2. Hifadhi picha kwenye Firestore - hapa ndipo kila mtu ataona
       return db.collection("users").doc(auth.currentUser.uid).set({
-        name: auth.currentUser.displayName || name,
-        photo: photoData || auth.currentUser.photoURL || "",
+        name: name || auth.currentUser.displayName,
+        photo: photoData || "",
         email: auth.currentUser.email
       }, {merge: true});
     }).then(function(){
       var av = document.getElementById("myAvatar");
       if(av && photoData) av.src = photoData;
-      alert("Profile imehifadhiwa kweli! Kila mtu ataona.");
-    }).catch(function(e){ alert(e.message); });
+      alert("Imehifadhiwa kweli!");
+    }).catch(function(e){ alert("Hitilafu: " + e.message); });
   }
 
   if(file){
@@ -195,15 +193,17 @@ window.saveProfile = function(){
         if(w > max){ h = h * max / w; w = max; }
         canvas.width = w; canvas.height = h;
         canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-        saveReal(canvas.toDataURL("image/jpeg", 0.7));
+        saveReal(canvas.toDataURL("image/jpeg", 0.6));
       };
+      img.onerror = function(){ alert("Picha haijasomeka, chagua nyingine"); };
       img.src = e.target.result;
     };
     reader.readAsDataURL(file);
   } else {
-    saveReal(null);
+    saveReal("");
   }
 }
+
 
 window.showPage = function(id){
   var pages = ["authPage","homePage","createPage","profilePage","livePage","adminPage","termsPage"];
