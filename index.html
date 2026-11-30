@@ -243,6 +243,14 @@ window.renderProfile = ()=>{
   document.getElementById('myName').innerText = currentUserData.name;
   document.getElementById('myTeam').innerText = currentUserData.team;
   document.getElementById('myAvatar').src = currentUserData.avatar||'https
-    </script>
+   window.closeModal = function(id){ document.getElementById(id).style.display='none'; }
+window.openModal = function(id){ document.getElementById(id).style.display='flex'; }
+
+document.addEventListener('click', function(e){
+  if(e.target.classList && e.target.classList.contains('modal')){
+    e.target.style.display='none';
+  }
+});
+  </script>
 </body>
 </html>
