@@ -111,7 +111,8 @@ let currentUserData = null;
 let allPosts = [];
 
 // AUTH - KWELI
-window.doSignup = async ()=>{
+window.doSignup = async () => {
+  alert("BUTTON IMEBONYEZWA");
   const name=document.getElementById('authName').value, email=document.getElementById('authEmail').value, pass=document.getElementById('authPass').value, team=document.getElementById('authTeam').value;
   if(!name||!email||!pass) return alert('Jaza vyote');
   try{
