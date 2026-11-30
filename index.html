@@ -144,19 +144,51 @@ window.showPage = function(id){
   var cat = document.getElementById("postCat");
   var text = txt ? txt.value.trim() : "";
   if(!text){ alert("Andika kitu kwanza!"); return; }
-  alert("Nimeipokea post yako: " + text);
-  db.collection("posts").add({
-    text: text,
-    cat: cat ? cat.value : "",
-    name: auth.currentUser && auth.currentUser.displayName ? auth.currentUser.displayName : "Mgeni",
-photo: auth.currentUser ? auth.currentUser.photoURL || "" : "",
-user: auth.currentUser ? auth.currentUser.email : "guest",
-    createdAt: new Date()
-  }).then(function(){
-    alert("Post Sasa imefanikiwa!");
-    txt.value = "";
-    showPage('homePage');
-  }).catch(function(e){ alert(e.message); });
+  if(!auth.currentUser){ alert("Ingia kwanza!"); return; }
+
+  var fileInput = document.getElementById("postFile") || document.getElementById("postMedia") || document.getElementById("mediaFile") || document.getElementById("postImage");
+  var file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+  function doPost(mediaData, mediaType){
+    db.collection("posts").add({
+      text: text,
+      cat: cat ? cat.value : "",
+      name: auth.currentUser.displayName || "Mtumiaji",
+      photo: auth.currentUser.photoURL || "",
+      user: auth.currentUser.uid,
+      media: mediaData || "",
+      mediaType: mediaType || "",
+      createdAt: new Date()
+    }).then(function(){
+      alert("Post Sasa imefanikiwa!");
+      if(txt) txt.value = "";
+      if(fileInput) fileInput.value = "";
+      showPage('homePage');
+    }).catch(function(e){ alert(e.message); });
+  }
+
+  if(file){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var isVideo = file.type.indexOf("video") > -1;
+      if(isVideo){ doPost(e.target.result, "video"); }
+      else {
+        var img = new Image();
+        img.onload = function(){
+          var canvas = document.createElement("canvas");
+          var max = 600; var w = img.width, h = img.height;
+          if(w > max){ h = h * max / w; w = max; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          doPost(canvas.toDataURL("image/jpeg", 0.7), "image");
+        };
+        img.src = e.target.result;
+      }
+    };
+    reader.readAsDataURL(file);
+  } else {
+    doPost("", "");
+  }
 }
 window.saveProfile = function(){
   var n = document.getElementById("editName");
