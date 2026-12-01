@@ -7,8 +7,7 @@
 <style>
 body{background:#000;color:#fff;font-family:Arial;margin:0;padding-bottom:90px}
 header{background:#006400;padding:12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-header b{font-size:20px;cursor:pointer}
-header button{background:#fff;border:0;padding:7px 12px;border-radius:20px;font-weight:bold}
+header b{font-size:20px}header button{background:#fff;border:0;padding:7px 12px;border-radius:20px;font-weight:bold}
 .page{display:none;padding:12px}.page.active{display:block}
 .ad{background:#ffcc00;color:#000;text-align:center;padding:12px;border-radius:10px;font-weight:bold;margin:10px 0;overflow:hidden}
 input,textarea,select{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:1px solid #555;background:#111;color:#fff;box-sizing:border-box}
@@ -17,24 +16,37 @@ button{padding:11px 16px;border:0;border-radius:8px;font-weight:bold;cursor:poin
 #myAvatar{width:90px;height:90px;border-radius:50%;object-fit:cover;background:#555;display:block}
 .post{background:#111;border-radius:12px;padding:12px;margin:12px 0}
 .post img,.post video{width:100%;border-radius:10px;margin-top:8px;max-height:400px;object-fit:cover}
-.post-head{display:flex;align-items:center;gap:10px}
-.post-head img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#555}
 nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #333}
 nav button{background:none;color:#fff;font-size:13px}
 .small{color:#aaa;font-size:12px}.comment{background:#222;padding:8px;border-radius:8px;margin:5px 0}
 .stat{background:#111;padding:12px;border-radius:10px;margin:6px 0}
 .userRow{background:#111;padding:10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#adminTopBtn{display:none;background:#ffcc00;color:#000}
 #installBtn{display:none;background:#ffcc00;color:#000;width:100%;margin:8px 0}
 #liveVideo{width:100%;border-radius:12px;background:#000}
+.authBox{background:#111;padding:16px;border-radius:12px;margin:10px 0}
 </style>
 </head>
 <body>
-<header><b id="logo" onclick="logoClick()">TZ SPORTS</b><div><button onclick="showPage('livePage')">🔴 Live</button> <button onclick="showPage('profilePage')">Profile</button></div></header>
+<header><b>TZ SPORTS</b><div><button id="adminTopBtn" onclick="showPage('adminPage');loadAdmin()">🛡️ Admin</button> <button onclick="showPage('livePage')">🔴 Live</button> <button onclick="showPage('profilePage')">Profile</button></div></header>
 <button id="installBtn" onclick="installApp()">⬇️ Install App Bila Chrome</button>
 
-<div id="homePage" class="page active">
+<div id="authPage" class="page active">
+  <h2>Karibu TZ SPORTS</h2>
+  <div class="authBox">
+    <h3>Ingia / Jisajili</h3>
+    <input type="text" id="authName" placeholder="Jina lako (kwa kujisajili)">
+    <input type="email" id="authEmail" placeholder="Email">
+    <input type="password" id="authPass" placeholder="Password (angalau 6)">
+    <button class="btn-green" id="loginBtn" onclick="doLogin()">Ingia</button>
+    <button class="btn-yellow" id="signupBtn" onclick="doSignup()">Jisajili Mpya</button>
+    <p class="small">Admin: ingia na kisomafanuel2@gmail.com</p>
+  </div>
+</div>
+
+<div id="homePage" class="page">
   <div id="ad1" class="ad">📣 NAFASI YA TANGAZO 1</div>
-  <input type="text" id="searchInput" placeholder="🔍 Tafuta post..." oninput="searchPosts()">
+  <input type="text" id="searchInput" placeholder="🔍 Tafuta post..." oninput="renderPosts()">
   <div style="display:flex;gap:6px"><button class="btn-dark" onclick="filterCat('')">Zote</button><button class="btn-dark" onclick="filterCat('Michezo')">Michezo</button><button class="btn-dark" onclick="filterCat('Habari')">Habari</button><button class="btn-dark" onclick="filterCat('Burudani')">Burudani</button></div>
   <div id="postsList">Inapakia...</div>
   <div id="ad2" class="ad">📣 NAFASI YA TANGAZO 2</div>
@@ -45,20 +57,18 @@ nav button{background:none;color:#fff;font-size:13px}
   <textarea id="postText" placeholder="Andika habari..."></textarea>
   <select id="postCat"><option>Michezo</option><option>Habari</option><option>Burudani</option></select>
   <label>Chagua Picha / Video:</label><input type="file" id="postFile" accept="image/*,video/*">
-  <button class="btn-green" onclick="createPost()">Tuma Post</button>
+  <p class="small" id="postStatus"></p>
+  <button class="btn-green" id="postBtn" onclick="createPost()">Tuma Post</button>
   <button class="btn-dark" onclick="showPage('homePage')">Rudi Home</button>
 </div>
 
 <div id="livePage" class="page">
-  <h2>🔴 Live Video Halisi</h2>
-  <video id="liveVideo" autoplay playsinline controls></video>
-  <p class="small">Bonyeza Anza Live - camera yako itaanza, wengine wataona Live yako kwenye orodha chini.</p>
+  <h2>🔴 Live Video</h2><video id="liveVideo" autoplay playsinline controls></video>
   <button class="btn-red" onclick="startLive()">▶️ Anza Live Yangu</button>
   <button class="btn-dark" onclick="stopLive()">⏹️ Simamisha</button>
   <input type="text" id="liveTitle" placeholder="Kichwa cha Live...">
-  <h3>Live Zilizo Hai Sasa</h3>
-  <div id="liveList">Hakuna live sasa.</div>
-  <hr><h3>Sera na Sheria</h3><p>Heshimu wengine, usitume matusi au picha chafu. Admin anaweza kukufungia account.</p>
+  <h3>Live Zilizo Hai</h3><div id="liveList">Hakuna live sasa.</div>
+  <h3>Sera na Sheria</h3><p>Heshimu wengine. Admin anaweza kukufungia account.</p>
   <button class="btn-dark" onclick="showPage('homePage')">Rudi Home</button>
 </div>
 
@@ -67,88 +77,151 @@ nav button{background:none;color:#fff;font-size:13px}
   <h2>Profile Yangu</h2><img id="myAvatar" src="">
   <label>Badilisha Picha:</label><input type="file" id="avatarFile" accept="image/*">
   <input type="text" id="editName" placeholder="Jina lako">
-  <button class="btn-green" onclick="saveProfile()">Hifadhi Profile</button>
+  <button class="btn-green" id="profileBtn" onclick="saveProfile()">Hifadhi Profile</button>
   <button class="btn-dark" onclick="logout()">Toka</button>
   <button class="btn-dark" onclick="showPage('homePage')">Rudi Home</button>
 </div>
 
-<!-- ADMIN PANEL - IMEFICHWA, HAIONEKANI KWA WATUMIAJI -->
 <div id="adminPage" class="page">
   <h2>🛡️ ADMIN CONTROL ROOM</h2>
-  <p class="small">Ni wewe tu unayeiona hii.</p>
-  <div class="stat"><b>Watumiaji Jumla:</b> <span id="statUsers">0</span> | <b>Posts:</b> <span id="statPosts">0</span> | <b>Live:</b> <span id="statLive">0</span></div>
-  <h3>📣 Weka Code za AdSense / Matangazo</h3>
-  <p class="small">Bandika code ya AdSense hapa, itaonekana kwenye Home kwa watumiaji wote.</p>
+  <div class="stat"><b>Watumiaji:</b> <span id="statUsers">0</span> | <b>Posts:</b> <span id="statPosts">0</span> | <b>Live:</b> <span id="statLive">0</span></div>
+  <h3>📣 Weka Code za AdSense</h3>
   <textarea id="adsenseCode" rows="4" placeholder="Bandika code ya AdSense hapa..."></textarea>
-  <button class="btn-yellow" onclick="saveAds()">💾 Hifadhi Code za Matangazo</button>
-  <h3>👥 Watumiaji wa App</h3>
-  <div id="usersList">Inapakia...</div>
-  <h3>📝 Posts Zote - Futa</h3>
-  <div id="adminPosts">Inapakia...</div>
+  <button class="btn-yellow" onclick="saveAds()">💾 Hifadhi Matangazo</button>
+  <h3>👥 Watumiaji</h3><div id="usersList"></div>
+  <h3>📝 Posts - Futa</h3><div id="adminPosts"></div>
   <button class="btn-dark" onclick="showPage('homePage')">Toka Admin</button>
 </div>
 
-<nav><button onclick="showPage('homePage')">🏠 Home</button><button onclick="showPage('postPage')">+ Post</button><button onclick="showPage('livePage')">🔴 Live</button><button onclick="showPage('profilePage')">👤 Profile</button></nav>
+<nav><button onclick="goHome()">🏠 Home</button><button onclick="showPage('postPage')">+ Post</button><button onclick="showPage('livePage')">🔴 Live</button><button onclick="showPage('profilePage')">👤 Profile</button></nav>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script>
-// ===== BADILISHA HAPA TU =====
-var ADMIN_EMAIL = "kisomafanuel2@gmail.com"; // mfano: fanuel@gmail.com
-const firebaseConfig = {
-  apiKey: "AIzaSyC_bMAM3_DGUi6EBOBsrPzPSUroY4jUubo",
-  authDomain: "tzjamii.firebaseapp.com",
-  projectId: "tzjamii",
-  storageBucket: "tzjamii.firebasestorage.app",
-  messagingSenderId: "210377984835",
-  appId: "1:210377984835:web:cfc328a7c3e9e389f2fdf6",
-  measurementId: "G-KZ5M48VLDJ"
-};
+// ===== BADILISHA HAPA TU - HAKUNA STORAGE HAPA, HAKUNA UPGRADE =====
+var ADMIN_EMAIL = "kisomafanuel2@gmail.com";
+var firebaseConfig = { apiKey:"WEKA APIKEY", authDomain:"WEKA AUTHDOMAIN", projectId:"WEKA PROJECTID", storageBucket:"WEKA STORAGEBUCKET", messagingSenderId:"WEKA SENDERID", appId:"WEKA APPID" };
 // =============================
 firebase.initializeApp(firebaseConfig);
-var auth = firebase.auth(); var db = firebase.firestore();
-var allPosts = []; var currentFilter = ""; var logoCount = 0; var liveStream = null; var deferredPrompt = null;
+var auth=firebase.auth(); var db=firebase.firestore();
+var allPosts=[]; var currentFilter=""; var liveStream=null; var deferredPrompt=null; var myLiveId=null;
 
 function showPage(id){ document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')}); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
-function logoClick(){ logoCount++; if(logoCount>=5){ logoCount=0; openAdmin(); } setTimeout(function(){logoCount=0},2000); }
-function openAdmin(){ if(!auth.currentUser){ alert("Ingia kwanza!"); return; } if(auth.currentUser.email !== ADMIN_EMAIL && auth.currentUser.email !== "admin@tzsports.com"){ alert("Huna ruhusa ya Admin"); return; } loadAdmin(); showPage('adminPage'); }
-if(location.search.indexOf("admin=1")>-1){ setTimeout(openAdmin, 1500); }
+function goHome(){ if(!auth.currentUser){ showPage('authPage'); } else showPage('homePage'); }
 function logout(){ auth.signOut().then(function(){ location.reload(); }); }
 
-// PROFILE
-function saveProfile(){ if(!auth.currentUser){alert("Ingia kwanza!");return;} var name=document.getElementById("editName").value.trim(); var file=document.getElementById("avatarFile").files[0]; if(!name && !file){alert("Chagua picha au jina!");return;} function saveToDb(photo){ return auth.currentUser.updateProfile({displayName:name||auth.currentUser.displayName}).then(function(){ return db.collection("users").doc(auth.currentUser.uid).set({name:name||auth.currentUser.displayName,photo:photo||"",email:auth.currentUser.email,blocked:false},{merge:true}); }).then(function(){ var av=document.getElementById("myAvatar"); if(av&&photo) av.src=photo; alert("Imehifadhiwa!"); }).catch(function(e){alert(e.message)}); } if(file){ var r=new FileReader(); r.onload=function(e){ var img=new Image(); img.onload=function(){ var c=document.createElement("canvas"); var max=300,w=img.width,h=img.height; if(w>max){h=h*max/w;w=max;} c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h); saveToDb(c.toDataURL("image/jpeg",0.6)); }; img.src=e.target.result; }; r.readAsDataURL(file); } else saveToDb(""); }
-function loadMyProfile(){ if(!auth.currentUser) return; db.collection("users").doc(auth.currentUser.uid).get().then(function(doc){ if(!doc.exists) return; var d=doc.data(); if(d.blocked){ alert("Account yako imefungwa na Admin."); auth.signOut(); return; } var av=document.getElementById("myAvatar"); if(av&&d.photo) av.src=d.photo; var nm=document.getElementById("editName"); if(nm&&d.name) nm.value=d.name; }); }
+// FUNGUO: Punguza picha kiotomatiki mpaka iingie - HAKUNA UPGRADE
+function compressImage(file){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var img = new Image();
+      img.onload = function(){
+        var widths = [1000, 800, 600, 400, 300];
+        var qualities = [0.7, 0.6, 0.5, 0.4, 0.3];
+        for(var i=0; i<widths.length; i++){
+          var max = widths[i];
+          var w = img.width, h = img.height;
+          if(w > max){ h = h * max / w; w = max; }
+          var c = document.createElement("canvas"); c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          var data = c.toDataURL("image/jpeg", qualities[i]);
+          if(data.length < 700000){ resolve(data); return; }
+        }
+        // Kama bado ni kubwa baada ya majaribio yote, tuma ile ndogo kabisa
+        var c2 = document.createElement("canvas"); c2.width = 300; c2.height = img.height * 300 / img.width;
+        c2.getContext("2d").drawImage(img, 0, 0, c2.width, c2.height);
+        resolve(c2.toDataURL("image/jpeg", 0.25));
+      };
+      img.onerror = function(){ reject(new Error("Picha haikusomeka")); };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
-// POSTS + LIKE + COMMENT + SEARCH
-function createPost(){ var text=document.getElementById("postText").value.trim(); if(!text){alert("Andika kitu!");return;} if(!auth.currentUser){alert("Ingia kwanza!");return;} var file=document.getElementById("postFile").files[0]; function doPost(media,type){ db.collection("posts").add({text:text,cat:document.getElementById("postCat").value,name:auth.currentUser.displayName||"Mtumiaji",user:auth.currentUser.uid,media:media||"",mediaType:type||"",likes:[],createdAt:new Date()}).then(function(){ alert("Post imefanikiwa!"); document.getElementById("postText").value=""; document.getElementById("postFile").value=""; showPage('homePage'); }).catch(function(e){alert(e.message)}); } if(file){ var r=new FileReader(); r.onload=function(e){ if(file.type.indexOf("video")>-1) doPost(e.target.result,"video"); else { var img=new Image(); img.onload=function(){ var c=document.createElement("canvas"); var max=600,w=img.width,h=img.height; if(w>max){h=h*max/w;w=max;} c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h); doPost(c.toDataURL("image/jpeg",0.7),"image"); }; img.src=e.target.result; } }; r.readAsDataURL(file); } else doPost("",""); }
+function doSignup(){
+  var n=document.getElementById("authName").value.trim(); var e=document.getElementById("authEmail").value.trim(); var p=document.getElementById("authPass").value;
+  if(!n){ alert("Andika jina lako kwanza!"); return; }
+  if(!e || !p || p.length<6){ alert("Email sahihi na password angalau 6!"); return; }
+  document.getElementById("signupBtn").textContent="Inajisajili...";
+  auth.createUserWithEmailAndPassword(e,p).then(function(res){ return res.user.updateProfile({displayName:n}).then(function(){ return db.collection("users").doc(res.user.uid).set({name:n,email:e,photo:"",blocked:false}); }); }).then(function(){ alert("Umejisajili! Karibu "+n); }).catch(function(err){ alert("Hitilafu: "+err.message); document.getElementById("signupBtn").textContent="Jisajili Mpya"; });
+}
+function doLogin(){
+  var e=document.getElementById("authEmail").value.trim(); var p=document.getElementById("authPass").value;
+  if(!e || !p){ alert("Weka Email na Password!"); return; }
+  document.getElementById("loginBtn").textContent="Inaingia...";
+  auth.signInWithEmailAndPassword(e,p).catch(function(err){ alert("Hitilafu: "+err.message); document.getElementById("loginBtn").textContent="Ingia"; });
+}
+function saveProfile(){
+  if(!auth.currentUser){ alert("Ingia kwanza!"); return; }
+  var name=document.getElementById("editName").value.trim(); var file=document.getElementById("avatarFile").files[0];
+  if(!name && !file){ alert("Chagua picha au andika jina!"); return; }
+  var btn=document.getElementById("profileBtn"); btn.textContent="Inahifadhi..."; btn.disabled=true;
+  function saveToDb(photo){ return auth.currentUser.updateProfile({displayName:name||auth.currentUser.displayName}).then(function(){ return db.collection("users").doc(auth.currentUser.uid).set({name:name||auth.currentUser.displayName,photo:photo||"",email:auth.currentUser.email},{merge:true}); }).then(function(){ var av=document.getElementById("myAvatar"); if(av&&photo) av.src=photo; alert("Imehifadhiwa!"); btn.textContent="Hifadhi Profile"; btn.disabled=false; }).catch(function(e){ alert(e.message); btn.textContent="Hifadhi Profile"; btn.disabled=false; }); }
+  if(file){ compressImage(file).then(function(data){ saveToDb(data); }).catch(function(e){ alert(e.message); btn.textContent="Hifadhi Profile"; btn.disabled=false; }); } else saveToDb("");
+}
+function loadMyProfile(){
+  if(!auth.currentUser) return;
+  db.collection("users").doc(auth.currentUser.uid).get().then(function(doc){
+    if(!doc.exists) return; var d=doc.data();
+    if(d.blocked){ alert("Account yako imefungwa na Admin."); auth.signOut(); return; }
+    var av=document.getElementById("myAvatar"); if(av&&d.photo) av.src=d.photo;
+    var nm=document.getElementById("editName"); if(nm&&d.name) nm.value=d.name;
+  });
+}
+function createPost(){
+  if(!auth.currentUser){ alert("Ingia kwanza!"); showPage('authPage'); return; }
+  var text=document.getElementById("postText").value.trim();
+  if(!text){ alert("Andika kitu kwanza!"); return; }
+  var btn=document.getElementById("postBtn"); btn.textContent="Inatuma..."; btn.disabled=true;
+  document.getElementById("postStatus").textContent="Inapunguza picha na kutuma... subiri";
+  var file=document.getElementById("postFile").files[0];
+  function finish(media,type){
+    db.collection("posts").add({text:text,cat:document.getElementById("postCat").value,name:auth.currentUser.displayName||"Mtumiaji",user:auth.currentUser.uid,media:media||"",mediaType:type||"",likes:[],createdAt:new Date()})
+    .then(function(){ alert("Post imefanikiwa!"); document.getElementById("postText").value=""; document.getElementById("postFile").value=""; btn.textContent="Tuma Post"; btn.disabled=false; document.getElementById("postStatus").textContent=""; showPage('homePage'); })
+    .catch(function(e){ alert("Imeshindikana: "+e.message+" - Jaribu bila picha au picha ndogo zaidi."); btn.textContent="Tuma Post"; btn.disabled=false; document.getElementById("postStatus").textContent="Imeshindikana: "+e.message; });
+  }
+  if(!file){ finish("",""); return; }
+  if(file.type.indexOf("video")>-1){
+    if(file.size > 800000){ alert("Video ni kubwa mno (zaidi ya 800KB). Tuma picha badala yake au video fupi sana."); btn.textContent="Tuma Post"; btn.disabled=false; document.getElementById("postStatus").textContent=""; return; }
+    var vr=new FileReader(); vr.onload=function(e){ finish(e.target.result,"video"); }; vr.readAsDataURL(file);
+    return;
+  }
+  // PICHA: Punguza kiotomatiki - hata kubwa itaingia
+  compressImage(file).then(function(data){ finish(data,"image"); }).catch(function(e){ alert(e.message); btn.textContent="Tuma Post"; btn.disabled=false; });
+}
 function toggleLike(id, likes){ if(!auth.currentUser) return; var uid=auth.currentUser.uid; var arr=likes||[]; var i=arr.indexOf(uid); if(i>-1) arr.splice(i,1); else arr.push(uid); db.collection("posts").doc(id).update({likes:arr}); }
 function addComment(id){ var inp=document.getElementById("cmt-"+id); var txt=inp.value.trim(); if(!txt) return; db.collection("posts").doc(id).collection("comments").add({text:txt,name:auth.currentUser.displayName||"Mtumiaji",createdAt:new Date()}).then(function(){ inp.value=""; }); }
-function renderPosts(){ var q=document.getElementById("searchInput").value.toLowerCase(); var html=""; var list=allPosts.filter(function(p){ var ok=true; if(currentFilter && p.cat!==currentFilter) ok=false; if(q && (p.text||"").toLowerCase().indexOf(q)==-1 && (p.name||"").toLowerCase().indexOf(q)==-1) ok=false; return ok; }); if(!list.length) html="<p>Hakuna post iliyopatikana.</p>"; list.forEach(function(p){ var media=""; if(p.media&&p.mediaType==="image") media='<img src="'+p.media+'">'; if(p.media&&p.mediaType==="video") media='<video src="'+p.media+'" controls></video>'; var liked=(p.likes||[]).indexOf(auth.currentUser?auth.currentUser.uid:"")>-1?"❤️":"🤍"; html+='<div class="post"><div class="post-head"><b>'+(p.name||"Mtumiaji")+'</b> - '+(p.cat||"")+'</div><p>'+(p.text||"")+'</p>'+media+'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn-dark" onclick="toggleLike(\''+p.id+'\','+JSON.stringify(p.likes||[]).replace(/"/g,"&quot;")+')">'+liked+' '+(p.likes||[]).length+' Like</button></div><div id="comments-'+p.id+'"></div><div style="display:flex;gap:6px"><input id="cmt-'+p.id+'" placeholder="Andika comment..."><button class="btn-green" onclick="addComment(\''+p.id+'\')">Tuma</button></div></div>'; }); document.getElementById("postsList").innerHTML=html; list.forEach(function(p){ db.collection("posts").doc(p.id).collection("comments").orderBy("createdAt","asc").onSnapshot(function(s){ var ch=""; s.forEach(function(d){ var c=d.data(); ch+='<div class="comment"><b>'+c.name+':</b> '+c.text+'</div>'; }); var el=document.getElementById("comments-"+p.id); if(el) el.innerHTML=ch; }); }); }
-function searchPosts(){ renderPosts(); } function filterCat(c){ currentFilter=c; renderPosts(); }
-function loadPosts(){ db.collection("posts").orderBy("createdAt","desc").onSnapshot(function(snap){ allPosts=[]; snap.forEach(function(d){ var p=d.data(); p.id=d.id; allPosts.push(p); }); renderPosts(); loadAds(); }); }
-
-// LIVE
-function startLive(){ var title=document.getElementById("liveTitle").value||"Live"; navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(stream){ liveStream=stream; document.getElementById("liveVideo").srcObject=stream; return db.collection("lives").add({title:title,name:auth.currentUser?auth.currentUser.displayName:"Mtumiaji",user:auth.currentUser?auth.currentUser.uid:"",createdAt:new Date(),active:true}); }).then(function(doc){ window.myLiveId=doc.id; alert("Uko Live sasa!"); }).catch(function(e){ alert("Camera haikuruhusiwa: "+e.message); }); }
-function stopLive(){ if(liveStream) liveStream.getTracks().forEach(function(t){t.stop()}); document.getElementById("liveVideo").srcObject=null; if(window.myLiveId) db.collection("lives").doc(window.myLiveId).update({active:false}); alert("Live imesimama"); }
-function loadLives(){ db.collection("lives").where("active","==",true).onSnapshot(function(s){ var h=""; if(s.empty) h="Hakuna live sasa."; s.forEach(function(d){ var l=d.data(); h+='<div class="post"><b>🔴 '+l.title+'</b><br><span class="small">na '+l.name+'</span><br><button class="btn-red" onclick="alert(\'Tazama Live ya '+l.name+' - waulize waanze Live tena\')">Tazama Live</button></div>'; }); document.getElementById("liveList").innerHTML=h; document.getElementById("statLive").textContent=s.size; }); }
-
-// ADMIN
-function loadAdmin(){ db.collection("users").get().then(function(s){ document.getElementById("statUsers").textContent=s.size; var h=""; s.forEach(function(d){ var u=d.data(); h+='<div class="userRow"><div><b>'+(u.name||"Mtumiaji")+'</b><br><span class="small">'+(u.email||"")+' | '+(u.blocked?"🚫 IMEFUNGWA":"✅ Inafanya")+'</span></div><div><button class="btn-red" onclick="blockUser(\''+d.id+'\','+(u.blocked?false:true)+')">'+(u.blocked?"Fungua":"Funga")+'</button> <button class="btn-dark" onclick="deleteUserData(\''+d.id+'\')">Futa Data</button></div></div>'; }); document.getElementById("usersList").innerHTML=h||"Hakuna watumiaji"; }); db.collection("posts").get().then(function(s){ document.getElementById("statPosts").textContent=s.size; var h=""; s.forEach(function(d){ var p=d.data(); h+='<div class="userRow"><div><b>'+(p.name||"")+'</b><br><span class="small">'+(p.text||"").substring(0,40)+'</span></div><button class="btn-red" onclick="deletePost(\''+d.id+'\')">Futa Post</button></div>'; }); document.getElementById("adminPosts").innerHTML=h||"Hakuna posts"; }); db.collection("settings").doc("ads").get().then(function(doc){ if(doc.exists) document.getElementById("adsenseCode").value=doc.data().code||""; }); }
-function blockUser(uid, block){ db.collection("users").doc(uid).set({blocked:block},{merge:true}).then(function(){ alert(block?"Account imefungwa!":"Account imefunguliwa!"); loadAdmin(); }); }
+function renderPosts(){
+  var q=(document.getElementById("searchInput").value||"").toLowerCase(); var html="";
+  var list=allPosts.filter(function(p){ if(currentFilter && p.cat!==currentFilter) return false; if(q && (p.text||"").toLowerCase().indexOf(q)==-1 && (p.name||"").toLowerCase().indexOf(q)==-1) return false; return true; });
+  if(!list.length) html="<p>Hakuna post.</p>";
+  list.forEach(function(p){
+    var media=""; if(p.media&&p.mediaType==="image") media='<img src="'+p.media+'">'; if(p.media&&p.mediaType==="video") media='<video src="'+p.media+'" controls></video>';
+    var liked=(p.likes||[]).indexOf(auth.currentUser?auth.currentUser.uid:"")>-1?"❤️":"🤍";
+    var likesStr=JSON.stringify(p.likes||[]).replace(/"/g,"&quot;");
+    html+='<div class="post"><b>'+(p.name||"Mtumiaji")+'</b> - '+(p.cat||"")+'<p>'+(p.text||"")+'</p>'+media+'<div><button class="btn-dark" onclick="toggleLike(\''+p.id+'\','+likesStr+')">'+liked+' '+(p.likes||[]).length+' Like</button></div><div id="comments-'+p.id+'"></div><div style="display:flex;gap:6px"><input id="cmt-'+p.id+'" placeholder="Andika comment..."><button class="btn-green" onclick="addComment(\''+p.id+'\')">Tuma</button></div></div>';
+  });
+  document.getElementById("postsList").innerHTML=html;
+  list.forEach(function(p){ db.collection("posts").doc(p.id).collection("comments").orderBy("createdAt","asc").onSnapshot(function(s){ var ch=""; s.forEach(function(d){ var c=d.data(); ch+='<div class="comment"><b>'+c.name+':</b> '+c.text+'</div>'; }); var el=document.getElementById("comments-"+p.id); if(el) el.innerHTML=ch; }); });
+}
+function filterCat(c){ currentFilter=c; renderPosts(); }
+function loadPosts(){ db.collection("posts").orderBy("createdAt","desc").onSnapshot(function(snap){ allPosts=[]; snap.forEach(function(d){ var p=d.data(); p.id=d.id; allPosts.push(p); }); renderPosts(); }); }
+function startLive(){ var title=document.getElementById("liveTitle").value||"Live"; navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(stream){ liveStream=stream; document.getElementById("liveVideo").srcObject=stream; return db.collection("lives").add({title:title,name:auth.currentUser?auth.currentUser.displayName:"Mtumiaji",user:auth.currentUser?auth.currentUser.uid:"",createdAt:new Date(),active:true}); }).then(function(doc){ myLiveId=doc.id; alert("Uko Live sasa!"); }).catch(function(e){ alert("Camera haikuruhusiwa: "+e.message); }); }
+function stopLive(){ if(liveStream) liveStream.getTracks().forEach(function(t){t.stop()}); document.getElementById("liveVideo").srcObject=null; if(myLiveId) db.collection("lives").doc(myLiveId).update({active:false}); alert("Live imesimama"); }
+function loadLives(){ db.collection("lives").where("active","==",true).onSnapshot(function(s){ var h=""; if(s.empty) h="Hakuna live sasa."; s.forEach(function(d){ var l=d.data(); h+='<div class="post"><b>🔴 '+l.title+'</b><br><span class="small">na '+l.name+'</span></div>'; }); document.getElementById("liveList").innerHTML=h; document.getElementById("statLive").textContent=s.size; }); }
+function loadAdmin(){
+  if(!auth.currentUser || auth.currentUser.email!==ADMIN_EMAIL){ alert("Huna ruhusa ya Admin"); showPage('homePage'); return; }
+  db.collection("users").get().then(function(s){ document.getElementById("statUsers").textContent=s.size; var h=""; s.forEach(function(d){ var u=d.data(); h+='<div class="userRow"><div><b>'+(u.name||"Mtumiaji")+'</b><br><span class="small">'+(u.email||"")+' | '+(u.blocked?"🚫 IMEFUNGWA":"✅ OK")+'</span></div><div><button class="btn-red" onclick="blockUser(\''+d.id+'\','+(u.blocked?false:true)+')">'+(u.blocked?"Fungua":"Funga")+'</button> <button class="btn-dark" onclick="deleteUserData(\''+d.id+'\')">Futa</button></div></div>'; }); document.getElementById("usersList").innerHTML=h||"Hakuna"; });
+  db.collection("posts").get().then(function(s){ document.getElementById("statPosts").textContent=s.size; var h=""; s.forEach(function(d){ var p=d.data(); h+='<div class="userRow"><div><b>'+(p.name||"")+'</b><br><span class="small">'+(p.text||"").substring(0,40)+'</span></div><button class="btn-red" onclick="deletePost(\''+d.id+'\')">Futa Post</button></div>'; }); document.getElementById("adminPosts").innerHTML=h||"Hakuna"; });
+  db.collection("settings").doc("ads").get().then(function(doc){ if(doc.exists) document.getElementById("adsenseCode").value=doc.data().code||""; });
+}
+function blockUser(uid,block){ db.collection("users").doc(uid).set({blocked:block},{merge:true}).then(function(){ alert(block?"Imefungwa!":"Imefunguliwa!"); loadAdmin(); }); }
 function deletePost(id){ if(!confirm("Futa post hii?")) return; db.collection("posts").doc(id).delete().then(function(){ loadAdmin(); }); }
-function deleteUserData(uid){ if(!confirm("Futa data zote za mtumiaji huyu?")) return; db.collection("users").doc(uid).delete().then(function(){ alert("Imefutwa"); loadAdmin(); }); }
-function saveAds(){ var code=document.getElementById("adsenseCode").value; db.collection("settings").doc("ads").set({code:code}).then(function(){ alert("Code za matangazo zimehifadhiwa!"); loadAds(); }); }
+function deleteUserData(uid){ if(!confirm("Futa data za mtumiaji?")) return; db.collection("users").doc(uid).delete().then(function(){ loadAdmin(); }); }
+function saveAds(){ var code=document.getElementById("adsenseCode").value; db.collection("settings").doc("ads").set({code:code}).then(function(){ alert("Zimehifadhiwa!"); loadAds(); }); }
 function loadAds(){ db.collection("settings").doc("ads").get().then(function(doc){ if(doc.exists && doc.data().code){ document.getElementById("ad1").innerHTML=doc.data().code; document.getElementById("ad2").innerHTML=doc.data().code; document.getElementById("ad3").innerHTML=doc.data().code; } }); }
-
-// PWA INSTALL BILA CHROME
-window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredPrompt=e; document.getElementById("installBtn").style.display="block"; });
-function installApp(){ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(function(){ deferredPrompt=null; document.getElementById("installBtn").style.display="none"; }); } else { alert("Kwenye simu: Bonyeza ⋮ au Share > Add to Home Screen ili ku-install bila Chrome."); } }
-if('serviceWorker' in navigator){ var swCode="self.addEventListener('fetch',function(e){})"; var blob=new Blob([swCode],{type:'text/javascript'}); navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(function(){}); }
-
-// START
-auth.onAuthStateChanged(function(user){ if(user){ loadMyProfile(); loadPosts(); loadLives(); loadAds(); } else { auth.signInAnonymously().catch(function(e){alert(e.message)}); } });
-setTimeout(loadMyProfile,2000);
-</script>
-</body>
-</html>
+window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferredPrompt=e; document.getElementById("installBtn").style.display="block"; });
+function installApp(){ if(deferredPrompt){ deferredPrompt.prompt(); } else { alert("Bonyeza
