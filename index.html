@@ -25,6 +25,8 @@ nav button{background:none;color:#fff;font-size:13px}
 #installBtn{display:none;background:#ffcc00;color:#000;width:100%;margin:8px 0}
 #liveVideo{width:100%;border-radius:12px;background:#000}
 .authBox{background:#111;padding:16px;border-radius:12px;margin:10px 0}
+#authMsg{background:#330000;color:#ffcccc;padding:10px;border-radius:8px;display:none;margin-top:8px}
+#authOk{background:#003300;color:#ccffcc;padding:10px;border-radius:8px;display:none;margin-top:8px}
 </style>
 </head>
 <body>
@@ -35,12 +37,14 @@ nav button{background:none;color:#fff;font-size:13px}
   <h2>Karibu TZ SPORTS</h2>
   <div class="authBox">
     <h3>Ingia / Jisajili</h3>
-    <input type="text" id="authName" placeholder="Jina lako (kwa kujisajili)">
-    <input type="email" id="authEmail" placeholder="Email">
+    <input type="text" id="authName" placeholder="Jina lako (kwa mara ya kwanza tu)">
+    <input type="email" id="authEmail" placeholder="Email" value="kisomafanuel2@gmail.com">
     <input type="password" id="authPass" placeholder="Password (angalau 6)">
-    <button class="btn-green" id="loginBtn" onclick="doLogin()">Ingia</button>
-    <button class="btn-yellow" id="signupBtn" onclick="doSignup()">Jisajili Mpya</button>
-    <p class="small">Admin: ingia na kisomafanuel2@gmail.com</p>
+    <button class="btn-green" id="authBtn" style="width:100%" onclick="doAuth()">Ingia / Jisajili Kiotomatiki</button>
+    <p class="small">Bonyeza mara 1 tu, subiri. Kama una account inaingia, kama hauna inakujisajilia.</p>
+    <div id="authMsg"></div>
+    <div id="authOk"></div>
+    <p class="small" id="configWarn" style="color:#ffcc00"></p>
   </div>
 </div>
 
@@ -99,18 +103,15 @@ nav button{background:none;color:#fff;font-size:13px}
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script>
-// ===== BADILISHA HAPA TU - HAKUNA STORAGE HAPA, HAKUNA UPGRADE =====
+// ===== BADILISHA HAPA TU =====
 var ADMIN_EMAIL = "kisomafanuel2@gmail.com";
-const firebaseConfig = {
-  apiKey: "AIzaSyC_bMAM3_DGUi6EBOBsrPzPSUroY4jUubo",
-  authDomain: "tzjamii.firebaseapp.com",
-  projectId: "tzjamii",
-  storageBucket: "tzjamii.firebasestorage.app",
-  messagingSenderId: "210377984835",
-  appId: "1:210377984835:web:cfc328a7c3e9e389f2fdf6",
-  measurementId: "G-KZ5M48VLDJ"
-};
+var firebaseConfig = { apiKey:"WEKA APIKEY", authDomain:"WEKA AUTHDOMAIN", projectId:"WEKA PROJECTID", storageBucket:"WEKA STORAGEBUCKET", messagingSenderId:"WEKA SENDERID", appId:"WEKA APPID" };
 // =============================
+function showMsg(t){ var el=document.getElementById("authMsg"); el.style.display="block"; el.textContent=t; var ok=document.getElementById("authOk"); ok.style.display="none"; }
+function showOk(t){ var el=document.getElementById("authOk"); el.style.display="block"; el.textContent=t; var m=document.getElementById("authMsg"); m.style.display="none"; }
+if(!firebaseConfig.apiKey || firebaseConfig.apiKey.indexOf("WEKA")>-1){
+  window.addEventListener('load', function(){ var w=document.getElementById("configWarn"); if(w) w.textContent="⚠️ Bado hujaweka Firebase Config! Badilisha WEKA APIKEY na zingine - ndiyo maana Login haifanyi kazi."; });
+}
 firebase.initializeApp(firebaseConfig);
 var auth=firebase.auth(); var db=firebase.firestore();
 var allPosts=[]; var currentFilter=""; var liveStream=null; var deferredPrompt=null; var myLiveId=null;
@@ -119,51 +120,60 @@ function showPage(id){ document.querySelectorAll('.page').forEach(function(p){p.
 function goHome(){ if(!auth.currentUser){ showPage('authPage'); } else showPage('homePage'); }
 function logout(){ auth.signOut().then(function(){ location.reload(); }); }
 
-// FUNGUO: Punguza picha kiotomatiki mpaka iingie - HAKUNA UPGRADE
+// AUTH MPYA - BUTTON 1 TU, INAJARIBU INGIA, KAMA HAIPO INAJISAJILI
+function doAuth(){
+  var n=document.getElementById("authName").value.trim() || "Fanuel Kisoma";
+  var e=document.getElementById("authEmail").value.trim();
+  var p=document.getElementById("authPass").value;
+  if(!e || !p){ showMsg("Weka Email na Password kwanza!"); return; }
+  if(p.length<6){ showMsg("Password lazima iwe angalau 6!"); return; }
+  var btn=document.getElementById("authBtn"); btn.textContent="Inajaribu kuingia... subiri"; btn.disabled=true;
+  showOk("Inajaribu kuingia...");
+  auth.signInWithEmailAndPassword(e,p).then(function(){
+    showOk("Umeingia! Karibu...");
+  }).catch(function(err){
+    if(err.code==="auth/user-not-found"){
+      showOk("Account haipo, inakujisajilia sasa...");
+      btn.textContent="Inajisajili...";
+      return auth.createUserWithEmailAndPassword(e,p).then(function(res){
+        return res.user.updateProfile({displayName:n}).then(function(){ return db.collection("users").doc(res.user.uid).set({name:n,email:e,photo:"",blocked:false}); });
+      }).then(function(){ showOk("Umejisajili! Karibu "+n); });
+    } else if(err.code==="auth/wrong-password"){
+      showMsg("Password sio sahihi kwa Email hii. Jaribu password nyingine au tumia Forgot Password kwenye Firebase.");
+      throw err;
+    } else if(err.code==="auth/invalid-email"){
+      showMsg("Email sio sahihi. Angalia umeandika kisomafanuel2@gmail.com vizuri.");
+      throw err;
+    } else if(err.code==="auth/network-request-failed"){
+      showMsg("Hakuna Internet au Firebase Config sio sahihi. Angalia Internet na Config.");
+      throw err;
+    } else {
+      showMsg("Hitilafu: "+err.message);
+      throw err;
+    }
+  }).catch(function(){
+    btn.textContent="Ingia / Jisajili Kiotomatiki"; btn.disabled=false;
+  });
+}
+
 function compressImage(file){
   return new Promise(function(resolve, reject){
-    var reader = new FileReader();
-    reader.onload = function(e){
-      var img = new Image();
-      img.onload = function(){
-        var widths = [1000, 800, 600, 400, 300];
-        var qualities = [0.7, 0.6, 0.5, 0.4, 0.3];
-        for(var i=0; i<widths.length; i++){
-          var max = widths[i];
-          var w = img.width, h = img.height;
-          if(w > max){ h = h * max / w; w = max; }
-          var c = document.createElement("canvas"); c.width = w; c.height = h;
-          c.getContext("2d").drawImage(img, 0, 0, w, h);
-          var data = c.toDataURL("image/jpeg", qualities[i]);
-          if(data.length < 700000){ resolve(data); return; }
-        }
-        // Kama bado ni kubwa baada ya majaribio yote, tuma ile ndogo kabisa
-        var c2 = document.createElement("canvas"); c2.width = 300; c2.height = img.height * 300 / img.width;
-        c2.getContext("2d").drawImage(img, 0, 0, c2.width, c2.height);
-        resolve(c2.toDataURL("image/jpeg", 0.25));
+    var reader=new FileReader();
+    reader.onload=function(e){
+      var img=new Image();
+      img.onload=function(){
+        var widths=[1000,800,600,400,300]; var qualities=[0.7,0.6,0.5,0.4,0.3];
+        for(var i=0;i<widths.length;i++){ var max=widths[i]; var w=img.width,h=img.height; if(w>max){h=h*max/w;w=max;} var c=document.createElement("canvas"); c.width=w;c.height=h; c.getContext("2d").drawImage(img,0,0,w,h); var data=c.toDataURL("image/jpeg",qualities[i]); if(data.length<700000){ resolve(data); return; } }
+        var c2=document.createElement("canvas"); c2.width=300; c2.height=img.height*300/img.width; c2.getContext("2d").drawImage(img,0,0,c2.width,c2.height); resolve(c2.toDataURL("image/jpeg",0.25));
       };
-      img.onerror = function(){ reject(new Error("Picha haikusomeka")); };
-      img.src = e.target.result;
+      img.onerror=function(){ reject(new Error("Picha haikusomeka")); };
+      img.src=e.target.result;
     };
     reader.readAsDataURL(file);
   });
 }
-
-function doSignup(){
-  var n=document.getElementById("authName").value.trim(); var e=document.getElementById("authEmail").value.trim(); var p=document.getElementById("authPass").value;
-  if(!n){ alert("Andika jina lako kwanza!"); return; }
-  if(!e || !p || p.length<6){ alert("Email sahihi na password angalau 6!"); return; }
-  document.getElementById("signupBtn").textContent="Inajisajili...";
-  auth.createUserWithEmailAndPassword(e,p).then(function(res){ return res.user.updateProfile({displayName:n}).then(function(){ return db.collection("users").doc(res.user.uid).set({name:n,email:e,photo:"",blocked:false}); }); }).then(function(){ alert("Umejisajili! Karibu "+n); }).catch(function(err){ alert("Hitilafu: "+err.message); document.getElementById("signupBtn").textContent="Jisajili Mpya"; });
-}
-function doLogin(){
-  var e=document.getElementById("authEmail").value.trim(); var p=document.getElementById("authPass").value;
-  if(!e || !p){ alert("Weka Email na Password!"); return; }
-  document.getElementById("loginBtn").textContent="Inaingia...";
-  auth.signInWithEmailAndPassword(e,p).catch(function(err){ alert("Hitilafu: "+err.message); document.getElementById("loginBtn").textContent="Ingia"; });
-}
 function saveProfile(){
-  if(!auth.currentUser){ alert("Ingia kwanza!"); return; }
+  if(!auth.currentUser){ showMsg("Ingia kwanza!"); return; }
   var name=document.getElementById("editName").value.trim(); var file=document.getElementById("avatarFile").files[0];
   if(!name && !file){ alert("Chagua picha au andika jina!"); return; }
   var btn=document.getElementById("profileBtn"); btn.textContent="Inahifadhi..."; btn.disabled=true;
@@ -180,7 +190,7 @@ function loadMyProfile(){
   });
 }
 function createPost(){
-  if(!auth.currentUser){ alert("Ingia kwanza!"); showPage('authPage'); return; }
+  if(!auth.currentUser){ showPage('authPage'); return; }
   var text=document.getElementById("postText").value.trim();
   if(!text){ alert("Andika kitu kwanza!"); return; }
   var btn=document.getElementById("postBtn"); btn.textContent="Inatuma..."; btn.disabled=true;
@@ -189,15 +199,10 @@ function createPost(){
   function finish(media,type){
     db.collection("posts").add({text:text,cat:document.getElementById("postCat").value,name:auth.currentUser.displayName||"Mtumiaji",user:auth.currentUser.uid,media:media||"",mediaType:type||"",likes:[],createdAt:new Date()})
     .then(function(){ alert("Post imefanikiwa!"); document.getElementById("postText").value=""; document.getElementById("postFile").value=""; btn.textContent="Tuma Post"; btn.disabled=false; document.getElementById("postStatus").textContent=""; showPage('homePage'); })
-    .catch(function(e){ alert("Imeshindikana: "+e.message+" - Jaribu bila picha au picha ndogo zaidi."); btn.textContent="Tuma Post"; btn.disabled=false; document.getElementById("postStatus").textContent="Imeshindikana: "+e.message; });
+    .catch(function(e){ alert("Imeshindikana: "+e.message); btn.textContent="Tuma Post"; btn.disabled=false; document.getElementById("postStatus").textContent="Imeshindikana: "+e.message; });
   }
   if(!file){ finish("",""); return; }
-  if(file.type.indexOf("video")>-1){
-    if(file.size > 800000){ alert("Video ni kubwa mno (zaidi ya 800KB). Tuma picha badala yake au video fupi sana."); btn.textContent="Tuma Post"; btn.disabled=false; document.getElementById("postStatus").textContent=""; return; }
-    var vr=new FileReader(); vr.onload=function(e){ finish(e.target.result,"video"); }; vr.readAsDataURL(file);
-    return;
-  }
-  // PICHA: Punguza kiotomatiki - hata kubwa itaingia
+  if(file.type.indexOf("video")>-1){ if(file.size>800000){ alert("Video ni kubwa mno. Tuma picha badala yake."); btn.textContent="Tuma Post"; btn.disabled=false; return; } var vr=new FileReader(); vr.onload=function(e){ finish(e.target.result,"video"); }; vr.readAsDataURL(file); return; }
   compressImage(file).then(function(data){ finish(data,"image"); }).catch(function(e){ alert(e.message); btn.textContent="Tuma Post"; btn.disabled=false; });
 }
 function toggleLike(id, likes){ if(!auth.currentUser) return; var uid=auth.currentUser.uid; var arr=likes||[]; var i=arr.indexOf(uid); if(i>-1) arr.splice(i,1); else arr.push(uid); db.collection("posts").doc(id).update({likes:arr}); }
@@ -232,4 +237,14 @@ function deleteUserData(uid){ if(!confirm("Futa data za mtumiaji?")) return; db.
 function saveAds(){ var code=document.getElementById("adsenseCode").value; db.collection("settings").doc("ads").set({code:code}).then(function(){ alert("Zimehifadhiwa!"); loadAds(); }); }
 function loadAds(){ db.collection("settings").doc("ads").get().then(function(doc){ if(doc.exists && doc.data().code){ document.getElementById("ad1").innerHTML=doc.data().code; document.getElementById("ad2").innerHTML=doc.data().code; document.getElementById("ad3").innerHTML=doc.data().code; } }); }
 window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferredPrompt=e; document.getElementById("installBtn").style.display="block"; });
-function installApp(){ if(deferredPrompt){ deferredPrompt.prompt(); } else { alert("Bonyeza
+function installApp(){ if(deferredPrompt){ deferredPrompt.prompt(); } else { alert("Bonyeza ⋮ au Share > Add to Home Screen"); } }
+auth.onAuthStateChanged(function(user){
+  if(user){
+    loadMyProfile(); loadPosts(); loadLives(); loadAds();
+    if(user.email===ADMIN_EMAIL) document.getElementById("adminTopBtn").style.display="inline-block";
+    if(document.getElementById("authPage").classList.contains("active")) showPage('homePage');
+  } else { showPage('authPage'); loadPosts(); loadAds(); }
+});
+</script>
+</body>
+</html>
