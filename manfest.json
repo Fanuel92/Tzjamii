@@ -1,15 +1,12 @@
 {
-  "name": "Tzjamii",
-  "short_name": "Tzjamii",
-  "start_url": "/Tzjamii/",
+  "name": "TZ SPORTS",
+  "short_name": "TZ SPORTS",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#00A651",
-  "theme_color": "#00A651",
+  "background_color": "#000000",
+  "theme_color": "#006400",
   "icons": [
-    {
-      "src": "icon.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "https://via.placeholder.com/192x192/006400/ffffff?text=TZ", "sizes": "192x192", "type": "image/png" },
+    { "src": "https://via.placeholder.com/512x512/006400/ffffff?text=TZ", "sizes": "512x512", "type": "image/png" }
   ]
 }
