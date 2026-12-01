@@ -246,7 +246,8 @@ window.loadMyProfile = function(){
     var nm = document.getElementById("editName");
     if(nm && d.name) nm.value = d.name;
   });
-};
+  setTimeout(loadMyProfile, 2000);
+}
 
 window.showPage = function(id){
   var pages = ["authPage","homePage","createPage","profilePage","livePage","adminPage","termsPage"];
