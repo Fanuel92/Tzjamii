@@ -113,7 +113,15 @@ nav button{background:none;color:#fff;font-size:13px}
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script>
 var ADMIN_EMAIL = "kisomafanuel2@gmail.com";
-var firebaseConfig = { apiKey:"WEKA APIKEY", authDomain:"WEKA AUTHDOMAIN", projectId:"WEKA PROJECTID", storageBucket:"WEKA STORAGEBUCKET", messagingSenderId:"WEKA SENDERID", appId:"WEKA APPID" };
+const firebaseConfig = {
+  apiKey: "AIzaSyC_bMAM3_DGUi6EBOBsrPzPSUroY4jUubo",
+  authDomain: "tzjamii.firebaseapp.com",
+  projectId: "tzjamii",
+  storageBucket: "tzjamii.firebasestorage.app",
+  messagingSenderId: "210377984835",
+  appId: "1:210377984835:web:cfc328a7c3e9e389f2fdf6",
+  measurementId: "G-KZ5M48VLDJ"
+};
 function showMsg(t){ var el=document.getElementById("authMsg"); el.style.display="block"; el.textContent=t; document.getElementById("authOk").style.display="none"; }
 function showOk(t){ var el=document.getElementById("authOk"); el.style.display="block"; el.textContent=t; document.getElementById("authMsg").style.display="none"; }
 function showError(t){ var el=document.getElementById("errorBox"); el.style.display="block"; el.textContent=t; }
