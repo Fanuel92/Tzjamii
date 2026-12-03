@@ -1,24 +1,7 @@
-{
-  "name": "TZ SPORTS",
-  "short_name": "TZ SPORTS",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#006400",
-  "description": "TZ SPORTS - Habari na video za michezo Tanzania",
-  "icons": [
-    {
-      "src": "icon.png",
-      "sizes": "any",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon.png",
-      "sizes": "any",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
-  ]
-}
+"icons": [
+  {
+    "src": "icon.png",
+    "sizes": "512x512",
+    "type": "image/png"
+  }
+]
