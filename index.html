@@ -35,16 +35,8 @@ nav button{background:none;color:#fff;font-size:13px}
 #errorBox{background:#330000;color:#ffcccc;padding:10px;border-radius:8px;display:none;margin:8px 0}
 #progressBar{height:10px;background:#333;border-radius:5px;display:none;margin:8px 0}#progressFill{height:100%;width:0%;background:#00c853;border-radius:5px}
 </style>
-  <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.png">
 </head>
 <body>
-  <link rel="manifest" href="manifest.json">
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
-}
-</script>
 <header><b>TZ SPORTS</b><div><button id="adminTopBtn" onclick="showPage('adminPage');loadAdmin()">🛡️ Admin</button> <button onclick="showPage('livePage')">🔴 Live</button> <button onclick="showPage('profilePage')">Profile</button></div></header>
 <button id="installBtn" onclick="installApp()">⬇️ Install App - Bonyeza Hapa</button>
 <div id="authPage" class="page active"><h2>Karibu TZ SPORTS</h2><div class="authBox"><h3>Ingia / Jisajili</h3><input type="text" id="authName" placeholder="Jina lako"><input type="email" id="authEmail" placeholder="Email" value="kisomafanuel2@gmail.com"><input type="password" id="authPass" placeholder="Password"><button class="btn-green" id="authBtn" style="width:100%" onclick="doAuth()">Ingia / Jisajili Kiotomatiki</button><p class="small">Bonyeza mara 1 tu, subiri. Kama una account inaingia, kama hauna inakujisajilia.</p><div id="authMsg"></div><div id="authOk"></div><p class="small" id="configWarn" style="color:#ffcc00"></p></div></div>
